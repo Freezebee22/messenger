@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
-from .api import users  # Импортируем роутеры
+from .api import users, auth, messages
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -26,6 +26,9 @@ async def health_check():
 
 
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(messages.router, prefix="/api/messages", tags=["Messages"])
 
 
 @app.get("/")
