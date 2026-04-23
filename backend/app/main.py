@@ -3,17 +3,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
 from .api import users, auth, messages
 
+docs_url = "/docs" if settings.DOCS_ENABLED else None
+redoc_url = "/redoc" if settings.DOCS_ENABLED else None
+
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description="API для мессенджера с сохранением истории",
-    docs_url="/docs",  # Swagger UI
-    redoc_url="/redoc"  # ReDoc
+    docs_url=docs_url,
+    redoc_url=redoc_url
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # todo: указать конкретные домены
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

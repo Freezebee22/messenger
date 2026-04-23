@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
+from typing import List
 
 
 class Settings(BaseSettings):
@@ -7,6 +8,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "Korito API"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
+    PORT: int = 8000
+    LOG_LEVEL: str = "info"
     
     # Database
     DATABASE_URL: str
@@ -16,6 +19,12 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    
+    # CORS
+    CORS_ORIGINS: List[str] = ["*"]
+    
+    # API Documentation
+    DOCS_ENABLED: bool = True
     
     model_config = SettingsConfigDict(
         env_file=".env",

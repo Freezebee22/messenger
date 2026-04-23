@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # PostgreSQL база данных
   db:
     image: postgres:15-alpine
     container_name: messenger_db
@@ -19,17 +18,21 @@ services:
       timeout: 5s
       retries: 5
 
-  # FastAPI бэкенд
   backend:
     build: ./backend
     container_name: messenger_backend
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - ./backend/.env
     volumes:
       - ./backend:/app
     ports:
-      - "8000:8000"
-    environment:
-      - DATABASE_URL=postgresql://${DB_USER:-meowssenger}:${DB_PASSWORD:-meowssenger777}@db:5432/${DB_NAME:-messenger_db}
+      - "${PORT:-8000}:${PORT:-8000}"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${PORT:-8000}/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
