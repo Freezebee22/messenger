@@ -50,6 +50,7 @@ function Messages() {
 
   const fetchConversations = async () => {
     if (!currentUser) return;
+    console.log('Fetching conversations for user:', currentUser);
     
     try {
       const response = await api.get('/conversations', {

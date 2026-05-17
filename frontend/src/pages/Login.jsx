@@ -20,11 +20,13 @@ function Login() {
       
       // Decode JWT to get user info
       const payload = JSON.parse(atob(token.split('.')[1]));
+
+      console.log(payload);
       
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify({
-        id: payload.sub,
-        email: payload.email || email,
+        id: payload.sub_id,
+        email: payload.sub || email,
         username: payload.username || 'Пользователь'
       }));
       

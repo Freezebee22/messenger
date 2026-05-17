@@ -19,11 +19,23 @@ function Register() {
       await api.post('/auth/register', { email, username, password });
       navigate('/login', { replace: true });
     } catch (err) {
-      const msg = err.response?.data?.detail || 'Регистрация не удалась';
-      setError(msg);
-    } finally {
-      setLoading(false);
+    const detail = err.response?.data?.detail;
+    let errorMessage = 'Регистрация не удалась';
+
+    if (Array.isArray(detail)) {
+      // FastAPI возвращает массив объектов валидации
+      errorMessage = detail.map(e => e.msg).join(', ');
+    } else if (typeof detail === 'object' && detail !== null) {
+      // Если бэкенд вернул один объект ошибки
+      errorMessage = detail.msg || JSON.stringify(detail);
+    } else if (typeof detail === 'string') {
+      errorMessage = detail;
     }
+
+    setError(errorMessage);
+  } finally {
+    setLoading(false);
+  }
   };
 
   return (

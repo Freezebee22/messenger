@@ -42,7 +42,11 @@ async def login(user_data: UserLoginData, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials"
         )
-    access_token = create_access_token(data={"sub": db_user.email})
+    access_token = create_access_token(data={
+        "sub": db_user.email,
+        "username": db_user.username,
+        "sub_id": db_user.id  # ← Ключевое поле!
+    })
     return Token(access_token=access_token, token_type="bearer")
 
 # Helper function to create JWT tokens
