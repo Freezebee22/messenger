@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
-from .api import users, auth, messages
+from .api import users, auth, messages, conversations, roles
 
 docs_url = "/docs" if settings.DOCS_ENABLED else None
 redoc_url = "/redoc" if settings.DOCS_ENABLED else None
@@ -29,8 +29,9 @@ async def health_check():
 
 
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
-app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(roles.router, prefix="/api/roles", tags=["Roles"])
+app.include_router(conversations.router, prefix="/api/conversations", tags=["Conversations"])
 app.include_router(messages.router, prefix="/api/messages", tags=["Messages"])
 
 

@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from typing import List
 from app.core.database import get_db
 from app.schemas.user import UserCreate, UserResponse
 from app.services import user_service
+from app.models.user import User
 
 router = APIRouter()
 
@@ -24,6 +26,13 @@ async def create_user(user_data: UserCreate, db: Session = Depends(get_db)):
         )
     
     return user_service.create_user(db, user_data)
+
+
+@router.get("/", response_model=List[UserResponse])
+async def list_users(db: Session = Depends(get_db)):
+    """Get all active users"""
+    users = db.query(User).filter(User.is_active == True).all()
+    return users
 
 
 @router.get("/{user_id}", response_model=UserResponse)

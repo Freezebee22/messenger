@@ -25,8 +25,13 @@ class UserLoginData(BaseModel):
 
 @router.post("/register", response_model=UserResponse)
 async def register(user: UserCreate, db: Session = Depends(get_db)):
-    db_user = create_user(db, user)
-    access_token = create_access_token(data={"sub": db_user.email})
+    try:
+        db_user = create_user(db, user)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    access_token = create_access_token(data={"sub": db_user.email, "username": db_user.username, "sub_id": db_user.id})
+    # include token in response model via header is optional; return user
     return UserResponse.model_validate(db_user)
 
 @router.post("/login", response_model=Token)

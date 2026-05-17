@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from app.models.user import User
 from app.schemas.user import UserCreate
+from app.models.role import Role
 from typing import Optional
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -16,18 +17,31 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_user(db: Session, user_data: UserCreate) -> User:
+    """Create user and assign role if provided. Raises ValueError if role_id invalid."""
     hashed_pw = hash_password(user_data.password)
-    
+
+    role_id = getattr(user_data, 'role_id', None)
+    role_obj = None
+    if role_id is not None:
+        role_obj = db.query(Role).filter(Role.id == role_id).first()
+        if not role_obj:
+            raise ValueError("Invalid role_id")
+
+    # If no role provided, try to find default 'user' role
+    if role_obj is None:
+        role_obj = db.query(Role).filter(Role.name == 'user').first()
+
     db_user = User(
         email=user_data.email,
         username=user_data.username,
-        hashed_password=hashed_pw
+        hashed_password=hashed_pw,
+        role_id=role_obj.id if role_obj else None
     )
-    
+
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
-    
+
     return db_user
 
 def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
