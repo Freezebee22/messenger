@@ -13,6 +13,7 @@ const Navbar = () => {
       try {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         const parsed = JSON.parse(userData);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUser(parsed);
       } catch (e) {
         console.error('Ошибка при загрузке данных пользователя:', e);

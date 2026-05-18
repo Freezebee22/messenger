@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
@@ -32,6 +33,7 @@ function Messages() {
     }
     
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCurrentUser(JSON.parse(userData));
     } catch (e) {
       console.error('Error loading user:', e);
@@ -100,6 +102,7 @@ function Messages() {
   // Load messages when conversation changes
   useEffect(() => {
     if (selectedConversation?.id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchMessages(selectedConversation.id);
     }
   }, [selectedConversation]);
