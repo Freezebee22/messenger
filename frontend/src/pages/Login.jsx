@@ -16,18 +16,20 @@ function Login() {
     setError('');
     try {
       const response = await api.post('/auth/login', { email, password });
-      const token = response.data.access_token;
+      const { access_token, refresh_token } = response.data;
       
       // Decode JWT to get user info
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const payload = JSON.parse(atob(access_token.split('.')[1]));
 
       console.log(payload);
       
-      localStorage.setItem('token', token);
+      localStorage.setItem('accessToken', access_token);
+      localStorage.setItem('refreshToken', refresh_token);
       localStorage.setItem('user', JSON.stringify({
         id: payload.sub_id,
         email: payload.sub || email,
-        username: payload.username || 'Пользователь'
+        username: payload.username || 'Пользователь',
+        role: payload.role || 'user'
       }));
       
       navigate('/messages', { replace: true });

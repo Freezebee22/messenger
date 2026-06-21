@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
-from .api import users, auth, messages, conversations, roles
+from .api import users, auth, messages, conversations, roles, webhooks
 
 docs_url = "/docs" if settings.DOCS_ENABLED else None
 redoc_url = "/redoc" if settings.DOCS_ENABLED else None
@@ -33,6 +33,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(roles.router, prefix="/api/roles", tags=["Roles"])
 app.include_router(conversations.router, prefix="/api/conversations", tags=["Conversations"])
 app.include_router(messages.router, prefix="/api/messages", tags=["Messages"])
+app.include_router(webhooks.router, prefix="/api/webhooks", tags=["Webhooks"])
 
 
 @app.get("/")

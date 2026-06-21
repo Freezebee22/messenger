@@ -17,7 +17,6 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_user(db: Session, user_data: UserCreate) -> User:
-    """Create user and assign role if provided. Raises ValueError if role_id invalid."""
     hashed_pw = hash_password(user_data.password)
 
     role_id = getattr(user_data, 'role_id', None)
@@ -27,7 +26,6 @@ def create_user(db: Session, user_data: UserCreate) -> User:
         if not role_obj:
             raise ValueError("Invalid role_id")
 
-    # If no role provided, try to find default 'user' role
     if role_obj is None:
         role_obj = db.query(Role).filter(Role.name == 'user').first()
 

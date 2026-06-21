@@ -4,12 +4,18 @@ from typing import List
 from app.core.database import get_db
 from app.models.role import Role, RoleEnum
 from app.schemas.role import RoleCreate, RoleResponse, RoleUpdate
+from app.models.user import User
+from app.api.auth import get_current_user, get_admin_user
 
 router = APIRouter()
 
 
 @router.post("/", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
-async def create_role(role: RoleCreate, db: Session = Depends(get_db)):
+async def create_role(
+    role: RoleCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_admin_user)
+):
     """Create a new role (admin only)"""
     # Validate role name
     if not role.name or len(role.name) < 1 or len(role.name) > 50:
@@ -37,15 +43,22 @@ async def create_role(role: RoleCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=List[RoleResponse])
-async def list_roles(db: Session = Depends(get_db)):
-    """Get all roles"""
+async def list_roles(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get all roles (requires authentication)"""
     roles = db.query(Role).all()
     return roles
 
 
 @router.get("/{role_id}", response_model=RoleResponse)
-async def get_role(role_id: int, db: Session = Depends(get_db)):
-    """Get a specific role"""
+async def get_role(
+    role_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get a specific role (requires authentication)"""
     role = db.query(Role).filter(Role.id == role_id).first()
     
     if not role:
@@ -58,7 +71,12 @@ async def get_role(role_id: int, db: Session = Depends(get_db)):
 
 
 @router.put("/{role_id}", response_model=RoleResponse)
-async def update_role(role_id: int, role_data: RoleUpdate, db: Session = Depends(get_db)):
+async def update_role(
+    role_id: int,
+    role_data: RoleUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_admin_user)
+):
     """Update a role (admin only)"""
     role = db.query(Role).filter(Role.id == role_id).first()
     
@@ -85,7 +103,11 @@ async def update_role(role_id: int, role_data: RoleUpdate, db: Session = Depends
 
 
 @router.delete("/{role_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_role(role_id: int, db: Session = Depends(get_db)):
+async def delete_role(
+    role_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_admin_user)
+):
     """Delete a role (admin only)"""
     role = db.query(Role).filter(Role.id == role_id).first()
     

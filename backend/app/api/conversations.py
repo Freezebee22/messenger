@@ -5,12 +5,17 @@ from app.core.database import get_db
 from app.models.conversation import Conversation
 from app.models.conversation_participant import ConversationParticipant
 from app.schemas.conversation import ConversationCreate, ConversationResponse
+from app.models.user import User
+from app.api.auth import get_current_user
 
 router = APIRouter()
 
 @router.post("/", response_model=ConversationResponse, status_code=status.HTTP_201_CREATED)
-async def create_conversation(conv: ConversationCreate, db: Session = Depends(get_db)):
-    """Create a new conversation with participants"""
+async def create_conversation(
+    conv: ConversationCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     db_conversation = Conversation(
         name=conv.name,
         is_group=conv.is_group
@@ -42,8 +47,12 @@ async def create_conversation(conv: ConversationCreate, db: Session = Depends(ge
     )
 
 @router.get("/", response_model=List[ConversationResponse])
-async def list_conversations(user_id: int, db: Session = Depends(get_db)):
-    """Get all conversations for a user"""
+async def list_conversations(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get all conversations for a user (requires authentication)"""
     conversations = db.query(Conversation).join(
         ConversationParticipant
     ).filter(
@@ -65,8 +74,12 @@ async def list_conversations(user_id: int, db: Session = Depends(get_db)):
     return result
 
 @router.get("/{conversation_id}", response_model=ConversationResponse)
-async def get_conversation(conversation_id: int, db: Session = Depends(get_db)):
-    """Get a specific conversation"""
+async def get_conversation(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get a specific conversation (requires authentication)"""
     conv = db.query(Conversation).filter(Conversation.id == conversation_id).first()
     
     if not conv:
